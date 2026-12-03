@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一葉(いちよう) 写真にぴったりの額縁を作成</title>
+<meta name="description" content="写真やポストカードのサイズに合わせて、装飾額縁をブラウザで作るジェネレーター。自分の写真を入れて仕上がりを見ながら作り、そのまま3Dプリントできます。">
+<link rel="canonical" href="https://y-morishita-biz.github.io/in-frame/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一葉 ICHIYO — 写真にぴったりの額縁を作成">
+<meta property="og:description" content="サイズとかたちを選んで、自分の写真で仕上がりを確かめ、そのまま3Dプリントできる額縁ジェネレーター。">
+<meta property="og:url" content="https://y-morishita-biz.github.io/in-frame/">
+<meta property="og:image" content="https://y-morishita-biz.github.io/in-frame/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@penomo">
+<meta name="theme-color" content="#0E0D0E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23D9B46A'/%3E%3Cstop offset='1' stop-color='%23D98C7E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='9' y='8' width='14' height='16' rx='1' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap">
+<script>try { if (localStorage.getItem('inframe-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* 先頭 */
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; min-height: calc(100vh - 64px); padding-block: 40px 20px; }
+.hero h1 { margin: 18px 0 6px; font-family: var(--mincho); font-weight: 500; font-size: clamp(54px, 8vw, 92px); letter-spacing: .14em; line-height: 1.3; }
+.hero h1 rt { font-family: var(--sans); font-weight: 400; font-size: 12px; letter-spacing: .5em; color: var(--ink-3); }
+.hero .sub { font-family: var(--mincho); font-size: clamp(17px, 2vw, 21px); letter-spacing: .14em; margin: 0 0 4px; }
+.hero .en { font-family: var(--latin); font-weight: 300; color: var(--ink-2); letter-spacing: .06em; margin: 0 0 26px; }
+.hero .line { width: 34px; height: 1px; background: var(--accent); margin: 0 0 26px; }
+.hero .body { color: var(--ink-2); max-width: 30em; margin: 0 0 34px; }
+.hero .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.facts { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; color: var(--ink-3); letter-spacing: .1em; }
+.facts b { font-family: var(--latin); font-weight: 400; font-size: 15px; color: var(--accent); margin-right: 3px; }
+.hero figure { margin: 0; position: relative; }
+.hero figure img { width: 100%; max-width: 520px; margin-left: auto; border-radius: 4px; mask-image: radial-gradient(ellipse 70% 72% at 50% 48%, #000 60%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 48%, #000 60%, transparent 100%); }
+/* 特長 */
+.points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.point { padding: 28px 26px 26px; border-radius: 12px; }
+.point h3 { font-family: var(--mincho); font-weight: 500; font-size: 18px; letter-spacing: .12em; margin: 8px 0 10px; }
+.point p { margin: 0; color: var(--ink-2); font-size: 14px; }
+/* 飾り方 */
+.display { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.way { border-radius: 12px; padding: 14px 14px 22px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair figure { margin: 0; }
+.pair img { border-radius: 8px; aspect-ratio: 760 / 620; object-fit: cover; }
+.pair figcaption { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; letter-spacing: .08em; }
+.way h3 { font-family: var(--mincho); font-weight: 500; font-size: 18px; letter-spacing: .12em; margin: 16px 8px 6px; }
+.way p { margin: 0 8px; color: var(--ink-2); font-size: 14px; }
+.extras { padding-left: 1.2em; color: var(--ink-2); margin: 26px 0 0; font-size: 14px; }
+.extras li { margin-bottom: 4px; }
+/* 額のかたち */
+.styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.style { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; padding: 14px 16px 14px 14px; border-radius: 10px; text-decoration: none; transition: border-color .25s, transform .25s; }
+.style:hover { border-color: var(--accent); transform: translateY(-2px); }
+.style img { width: 112px; height: 112px; object-fit: cover; object-position: 60% 40%; border-radius: 6px; background: var(--glass-2); }
+.style b { display: block; font-family: var(--mincho); font-weight: 500; font-size: 16px; letter-spacing: .12em; }
+.style small { display: block; font-family: var(--latin); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.style span { display: block; font-size: 12.5px; color: var(--ink-2); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 30px; }
+.gallery figure { margin: 0; }
+.gallery img { border-radius: 8px; aspect-ratio: 760 / 820; object-fit: cover; }
+.gallery figcaption { font-size: 12px; color: var(--ink-3); margin-top: 8px; letter-spacing: .08em; }
+/* サイズ */
+.sizes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sizes span { border: 1px solid var(--line); background: var(--glass-2); border-radius: 6px; padding: 6px 12px; font-size: 13px; }
+.sizes small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: 8px; }
+/* 作り方 */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.step { border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.step .pic { aspect-ratio: 4 / 3; overflow: hidden; background: var(--glass-2); border-bottom: 1px solid var(--line); }
+.step .pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.step .txt { padding: 18px 20px 22px; }
+.step h3 { font-family: var(--mincho); font-weight: 500; font-size: 16px; letter-spacing: .1em; margin: 6px 0 8px; }
+.step p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.more { margin-top: 30px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; color: var(--ink-2); font-size: 13.5px; }
+/* 3Dプリント */
+table.parts { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.parts th, table.parts td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.parts th { white-space: nowrap; font-weight: 500; color: var(--ink-3); font-size: 12px; letter-spacing: .14em; }
+table.parts td:first-child { font-family: var(--mincho); white-space: nowrap; }
+.note { color: var(--ink-2); font-size: 14px; margin-top: 18px; }
+/* 終わり */
+.closing { text-align: center; padding-block: 120px 0; }
+.closing h2 { word-break: keep-all; font-family: var(--mincho); font-weight: 500; font-size: clamp(26px, 3.6vw, 40px); letter-spacing: .14em; margin: 0 0 30px; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-block-start: 48px; }
+  .hero figure img { margin: 0 auto; max-width: 420px; }
+  .points, .styles { grid-template-columns: 1fr; }
+  .display { grid-template-columns: 1fr; }
+  .gallery, .steps { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"><i></i><i></i></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top"><b>一葉</b><span>ICHIYO</span></a>
+    <nav aria-label="ページ内">
+      <a href="#styles">額のかたち</a>
+      <a href="#sizes">サイズ</a>
+      <a href="#points">特長</a>
+      <a href="#how">作り方</a>
+      <a href="#display">飾り方</a>
+      <a href="#print">3Dプリント</a>
+      <a href="manual.html">使い方</a>
+    </nav>
+    <div class="right">
+      <button class="theme" id="theme" aria-label="明るさを切り替え" title="明るさを切り替え"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+      <a class="cta small" href="app/">額を作る →</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div>
+      <div class="eyebrow">ICHIYO — Just-fit frame generator</div>
+      <h1><ruby>一葉<rt>いちよう</rt></ruby></h1>
+      <p class="sub">写真にぴったりの額縁を作成</p>
+      <p class="en">A frame carved for one photograph.</p>
+      <div class="line"></div>
+      <p class="body">飾りたい一枚のサイズと、好きな額のかたちを選ぶだけ。自分の写真を入れて仕上がりを見ながら作り、そのまま3Dプリントできます。ブラウザで動くので、インストールも登録も要りません。</p>
+      <div class="btns">
+        <a class="cta" href="app/">額を作る →</a>
+        <a class="ghost" href="manual.html">使い方を見る</a>
+      </div>
+      <ul class="facts"><li><b>13</b>のサイズ</li><li><b>9</b>つのかたち</li><li>サポートなしで3Dプリントできる</li></ul>
+    </div>
+    <figure><img src="assets/shots/frame-classic.webp" alt="金色のクラシックの額に、夕日の海の写真が入っている" width="760" height="820"></figure>
+  </section>
+
+  <section class="wrap sec" id="styles">
+    <div class="eyebrow">Styles</div>
+    <h2>9つの額から選ぶ</h2>
+    <p class="lead">気に入ったかたちを押すと、そのかたちに合う太さと色でジェネレーターが開きます。寸法や色は、あとから好きに変えられます。</p>
+    <div class="gallery">
+      <figure><img src="assets/shots/frame-classic.webp" alt="クラシックの額" loading="lazy"><figcaption>クラシック・L判</figcaption></figure>
+      <figure><img src="assets/shots/frame-rococo.webp" alt="アイボリーのロココの額" loading="lazy"><figcaption>ロココ・L判</figcaption></figure>
+      <figure><img src="assets/shots/frame-wa.webp" alt="木目色の青海波の額を横向きにしたもの" loading="lazy"><figcaption>青海波・L判(横)</figcaption></figure>
+      <figure><img src="assets/shots/frame-polaroid.webp" alt="白いポラロイド風の額。下の余白が広い" loading="lazy"><figcaption>ポラロイド・チェキ(mini)</figcaption></figure>
+    </div>
+    <div class="styles">
+      <a class="style glass" href="app/#style=classic&amp;frameW=26&amp;relief=11&amp;finish=gold"><img src="thumbs/classic.png" alt="" loading="lazy"><div><small>Classic</small><b>クラシック</b><span>玉縁と葉飾り、四隅に貝。美術館に掛かっているような金の額</span></div></a>
+      <a class="style glass" href="app/#style=baroque&amp;frameW=32&amp;relief=13&amp;finish=bronze"><img src="thumbs/baroque.png" alt="" loading="lazy"><div><small>Baroque</small><b>バロック</b><span>深く彫った葉と渦が角から流れ、貝が枠の外へ張り出す重厚な額</span></div></a>
+      <a class="style glass" href="app/#style=deco&amp;frameW=24&amp;relief=10&amp;finish=black"><img src="thumbs/deco.png" alt="" loading="lazy"><div><small>Art Deco</small><b>アールデコ</b><span>段になった枠と、角から広がる放射の飾り。黒や金ですっきりと</span></div></a>
+      <a class="style glass" href="app/#style=wa&amp;frameW=24&amp;relief=8&amp;finish=wood"><img src="thumbs/wa.png" alt="" loading="lazy"><div><small>Seigaiha</small><b>青海波</b><span>平らな面に波の文様。和室や御朱印・色紙に</span></div></a>
+      <a class="style glass" href="app/#style=karakusa&amp;frameW=30&amp;relief=10&amp;finish=gold"><img src="thumbs/karakusa.png" alt="" loading="lazy"><div><small>Rinceau</small><b>唐草</b><span>渦巻きと葉が連なる帯を、細い玉縁でまとめた上品な額</span></div></a>
+      <a class="style glass" href="app/#style=rococo&amp;frameW=30&amp;relief=12&amp;finish=ivory"><img src="thumbs/rococo.png" alt="" loading="lazy"><div><small>Rococo</small><b>ロココ</b><span>小花と C 字の渦が並び、角と辺の中央に大きな貝。アイボリーでやわらかく</span></div></a>
+      <a class="style glass" href="app/#style=pop&amp;frameW=24&amp;relief=10&amp;finish=pink"><img src="thumbs/pop.png" alt="" loading="lazy"><div><small>Puffy</small><b>ぷっくり</b><span>風船のような丸い枠に、ハートと花。チェキやパステルの写真に</span></div></a>
+      <a class="style glass" href="app/#style=polaroid&amp;frameW=12&amp;relief=10&amp;overlap=2&amp;finish=white"><img src="thumbs/polaroid.png" alt="" loading="lazy"><div><small>Instant</small><b>ポラロイド</b><span>下の余白が広い平らな額。ペンでタイトルや日付を書き込めます</span></div></a>
+      <a class="style glass" href="app/#style=gallery&amp;frameW=18&amp;relief=9&amp;finish=white"><img src="thumbs/gallery.png" alt="" loading="lazy"><div><small>Gallery</small><b>ギャラリー</b><span>飾りのない細い額。写真がいちばん映える</span></div></a>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="sizes">
+    <div class="eyebrow">Sizes</div>
+    <h2>手元の一枚が、そのまま入る</h2>
+    <p class="lead">L判の写真、旅先のポストカード、チェキ、色紙まで。サイズを選ぶと紙の厚みの目安も入るので、すぐに作り始められます。一覧にない大きさは、幅と高さを mm で入れられます(30〜420 mm)。</p>
+    <div class="sizes">
+      <span>L判<small>89×127</small></span><span>2L判<small>127×178</small></span><span>ハガキ・ポストカード<small>100×148</small></span><span>KG(はがき写真)<small>102×152</small></span>
+      <span>チェキ(mini)<small>54×86</small></span><span>チェキ(SQUARE)<small>72×86</small></span><span>チェキ(WIDE)<small>108×86</small></span><span>スクエア 89<small>89×89</small></span>
+      <span>A6<small>105×148</small></span><span>A5<small>148×210</small></span><span>B5<small>182×257</small></span><span>A4<small>210×297</small></span><span>色紙(大)<small>242×272</small></span>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="points">
+    <div class="eyebrow">Features</div>
+    <h2>見ながら選んで、そのまま3Dプリント</h2>
+    <div class="points">
+      <div class="point glass">
+        <span class="num">01</span>
+        <h3>自分の写真で見比べる</h3>
+        <p>写真をドロップすると、額に入った姿をその場で見られます。かたちや色を変えながら、写真に合う額を探せます。画像はブラウザの中だけで使い、どこにも送りません。</p>
+      </div>
+      <div class="point glass">
+        <span class="num">02</span>
+        <h3>小さな額でも、飾りはそのまま</h3>
+        <p>サイズを変えても、飾りは伸びたり縮んだりしません。チェキの小さな額でも、A4 の大きな額でも、同じ細かさの彫りになります。</p>
+      </div>
+      <div class="point glass">
+        <span class="num">03</span>
+        <h3>サポートなしで3Dプリントできる</h3>
+        <p>前枠・裏ぶた・スタンドは、どれもサポートなしで3Dプリントできます。ベッドに載らない大きな額は、載る大きさに分けて書き出します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="display">
+    <div class="eyebrow">Display</div>
+    <h2>置いても、掛けても</h2>
+    <p class="lead">3Dプリントした前枠に写真を置き、裏ぶたをはめれば額のできあがりです。裏ぶたには、スタンドの差し込み口と壁掛けの鍵穴がついています。</p>
+    <div class="display">
+      <div class="way glass">
+        <div class="pair">
+          <figure><img src="assets/shots/display-stand-front.webp" alt="金色の額がスタンドで机に立っている" width="760" height="620" loading="lazy"><figcaption>正面</figcaption></figure>
+          <figure><img src="assets/shots/display-stand-back.webp" alt="額を後ろから見たところ。裏ぶたに差した三角のスタンドが額を支えている" width="760" height="620" loading="lazy"><figcaption>裏</figcaption></figure>
+        </div>
+        <h3>置く</h3>
+        <p>スタンドを裏ぶたの差し込み口に差すと、机や棚に立てられます。縦に飾るなら下辺、横に飾るなら右辺に差します。</p>
+      </div>
+      <div class="way glass">
+        <div class="pair">
+          <figure><img src="assets/shots/display-wall.webp" alt="金色の額が壁に掛かっている" width="760" height="620" loading="lazy"><figcaption>壁に掛けたところ</figcaption></figure>
+          <figure><img src="assets/shots/display-keyhole.webp" alt="裏ぶたの上辺の中央にある雫形の鍵穴を近くから見たところ" width="760" height="620" loading="lazy"><figcaption>裏ぶたの鍵穴</figcaption></figure>
+        </div>
+        <h3>掛ける</h3>
+        <p>裏ぶたの鍵穴を釘やネジに掛けます。鍵穴は縦用と横用の2つ。溝が先細りなので、釘やネジが真ん中で止まり、ぐらつきません。</p>
+      </div>
+    </div>
+    <ul class="extras">
+      <li>色は金・ブロンズ・木・白などをプレビューで試してから、フィラメントを選べます</li>
+      <li>作った額の設定は URL に残ります。ブックマークすれば同じ額をまた開けて、URL を送れば相手も同じ額を開けます</li>
+    </ul>
+  </section>
+
+  <section class="wrap sec" id="how">
+    <div class="eyebrow">How it works</div>
+    <h2>4つの手順で、3Dプリントまで</h2>
+    <div class="steps">
+      <div class="step glass">
+        <div class="pic"><img src="assets/shots/panel-01.webp" alt="サイズのボタンが並ぶ「入れるもの」の欄" loading="lazy"></div>
+        <div class="txt"><span class="num">01</span><h3>サイズを選ぶ</h3><p>入れたい写真やカードのサイズを押します。</p></div>
+      </div>
+      <div class="step glass">
+        <div class="pic"><img src="assets/shots/panel-03.webp" alt="枠の太さや紙の厚みのスライダが並ぶ「寸法」の欄" loading="lazy"></div>
+        <div class="txt"><span class="num">02</span><h3>かたちを選ぶ</h3><p>額のかたちと色を選びます。枠の太さや彫りの高さも、好みに変えられます。</p></div>
+      </div>
+      <div class="step glass">
+        <div class="pic"><img src="assets/shots/view-corner.webp" alt="額の角を近くから見たプレビュー" loading="lazy"></div>
+        <div class="txt"><span class="num">03</span><h3>写真を入れて見る</h3><p>自分の写真をドロップして、額に入った姿を確かめます。</p></div>
+      </div>
+      <div class="step glass">
+        <div class="pic"><img src="assets/shots/view-parts.webp" alt="前枠と裏ぶたが分かれて並ぶ部品の表示" loading="lazy"></div>
+        <div class="txt"><span class="num">04</span><h3>書き出して3Dプリント</h3><p>3MF を書き出してスライサーで開き、3Dプリントします。</p></div>
+      </div>
+    </div>
+    <div class="more"><a class="ghost" href="manual.html">くわしい使い方 →</a><span>画面の見方、各項目の意味、はめあいの調整、組み立てまで。</span></div>
+  </section>
+
+  <section class="wrap sec" id="print">
+    <div class="eyebrow">Print</div>
+    <h2>3Dプリントのめやす</h2>
+    <p class="lead">PLA・0.2 mm レイヤー・壁3周・インフィル15% を目安にしています。</p>
+    <table class="parts">
+      <thead><tr><th>部品</th><th>向き</th><th>メモ</th></tr></thead>
+      <tbody>
+        <tr><td>前枠</td><td>装飾を上に</td><td>金や銀のシルク PLA がよく映えます</td></tr>
+        <tr><td>裏ぶた</td><td>平らな面を下に</td><td>写真を載せる板です。スタンドの差し込み口と壁掛けの鍵穴もここにあります</td></tr>
+        <tr><td>スタンド</td><td>平らに</td><td>縦に飾るなら下辺、横に飾るなら右辺に差します</td></tr>
+      </tbody>
+    </table>
+    <p class="note">はじめての方は、ジェネレーターの「ミニ額で試し刷り」で、裏ぶたが前枠にきつすぎず緩すぎずはまるかを先に確かめると安心です。</p>
+  </section>
+
+  <section class="wrap closing">
+    <h2>一葉の写真に、<wbr>ひとつの額を。</h2>
+    <a class="cta" href="app/">額を作る →</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="who"><b>一葉</b> <span class="eyebrow" style="margin-left: 8px">ICHIYO</span><br>写真にぴったりの額縁を作成</div>
+    <ul><li><a href="app/">ジェネレーター</a></li><li><a href="manual.html">使い方</a></li><li><a href="#styles">額のかたち</a></li></ul>
+    <ul><li><a href="https://github.com/y-morishita-biz/in-frame" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://x.com/penomo" target="_blank" rel="noopener">X @penomo</a></li></ul>
+    <small>制作: penomo / dotting dots ・ 3D 表示: three.js (MIT License)</small>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

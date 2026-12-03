@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一葉(いちよう) 写真にぴったりの額縁を作成</title>
+<meta name="description" content="写真・ポストカードの実寸にぴったり合う、絵画のような額縁を作って3Dプリンタ用の3MFで書き出すジェネレータ">
+<meta property="og:title" content="一葉 ICHIYO — 写真にぴったりの額縁を作成">
+<meta property="og:description" content="写真のためだけに、彫られた額。装飾を伸ばさず個数で割り付けて、四隅で納まる額縁を3Dプリンタで。">
+<meta name="theme-color" content="#0E0D0E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23D9B46A'/%3E%3Cstop offset='1' stop-color='%23D98C7E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='9' y='8' width='14' height='16' rx='1' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap">
+<style>
+/* 世界観: 夜の展示室。暗い壁にひとつのスポットライト、額だけが静かに光る。
+   操作は簡単に、見た目は引き締めて。差し色はブロンズひとつ。 */
+:root {
+  --base: #0E0D0E;
+  --wall-1: #1C1819;
+  --ink: #EDE6DA;
+  --ink-2: #A69C90;
+  --ink-3: #6E665F;
+  --glass: rgba(24, 21, 22, .58);
+  --glass-2: rgba(255, 255, 255, .045);
+  --glass-3: rgba(255, 255, 255, .085);
+  --line: rgba(255, 255, 255, .09);
+  --line-2: rgba(255, 255, 255, .18);
+  --accent: #C9A66B;
+  --accent-2: #8E6B3C;
+  --accent-ink: #17120C;
+  --metal: linear-gradient(135deg, #E2C793 0%, #C9A66B 45%, #8E6B3C 100%);
+  --sel: #EDE6DA;
+  --sel-ink: #141213;
+  --shadow: 0 40px 90px -40px rgba(0, 0, 0, .9);
+  --spot: radial-gradient(ellipse 46% 58% at 50% 46%, rgba(255, 236, 205, .13), rgba(255, 236, 205, .04) 55%, transparent 75%);
+  --haze1: #4A1A20; --haze2: #3A2A16;
+  --warn: #E59C7F;
+  --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --latin: "Inter Tight", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --sans: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --base: #E9E5DF; --wall-1: #F2EFEA; --ink: #1D1B1A; --ink-2: #67605A; --ink-3: #9D958D;
+  --glass: rgba(250, 248, 245, .62); --glass-2: rgba(0, 0, 0, .035); --glass-3: rgba(0, 0, 0, .065);
+  --line: rgba(0, 0, 0, .08); --line-2: rgba(0, 0, 0, .18);
+  --accent: #9C7A45; --accent-2: #6F5530; --accent-ink: #FFF8EC;
+  --metal: linear-gradient(135deg, #B8955C 0%, #9C7A45 50%, #6F5530 100%);
+  --sel: #1D1B1A; --sel-ink: #F2EFEA;
+  --shadow: 0 40px 90px -40px rgba(40, 30, 20, .35);
+  --spot: radial-gradient(ellipse 46% 58% at 50% 46%, rgba(255, 255, 255, .7), rgba(255, 255, 255, .2) 55%, transparent 75%);
+  --haze1: #D9CFC4; --haze2: #CBBFAE; --warn: #A3401F; color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--base); color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.7; letter-spacing: .02em; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+/* 壁と光 */
+.aura { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, var(--wall-1), var(--base) 70%); }
+.aura i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: drift 50s ease-in-out infinite alternate; }
+.aura i:nth-child(1) { width: 40vw; height: 40vw; left: -12vw; top: 40vh; background: var(--haze1); }
+.aura i:nth-child(2) { width: 30vw; height: 30vw; left: 42vw; top: -14vw; background: var(--haze2); animation-duration: 64s; animation-delay: -20s; }
+.aura i:nth-child(3), .aura i:nth-child(4) { display: none; }
+@keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(3vw, -2vh, 0); } }
+.grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@media (prefers-reduced-motion: reduce) { .aura i { animation: none; } }
+
+.app { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 100vh; }
+.glass { background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: blur(24px) saturate(120%); -webkit-backdrop-filter: blur(24px) saturate(120%); }
+
+/* 舞台 */
+.stage { position: sticky; top: 0; height: 100vh; }
+.stage::before { content: ""; position: absolute; inset: 0; background: var(--spot); pointer-events: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.brand { position: absolute; left: 44px; top: 38px; pointer-events: none; }
+.eyebrow { font-family: var(--latin); font-weight: 500; font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--ink-3); }
+.brand h1 { margin: 12px 0 4px; font-family: var(--mincho); font-weight: 500; font-size: 26px; letter-spacing: .16em; }
+.brand h1 rt { font-family: var(--sans); font-weight: 400; font-size: 9px; letter-spacing: .3em; color: var(--ink-3); }
+.brand p { margin: 0; font-family: var(--latin); font-weight: 300; font-size: 12.5px; color: var(--ink-2); letter-spacing: .06em; }
+.brand p.ja { font-family: var(--mincho); font-weight: 400; letter-spacing: .12em; color: var(--ink); margin-bottom: 2px; }
+.brand .line { width: 28px; height: 1px; background: var(--accent); margin-top: 16px; }
+.plaque { position: absolute; left: 44px; bottom: 38px; padding: 14px 18px; border-radius: 4px; min-width: 250px; max-width: 380px; }
+.plaque .t { font-family: var(--mincho); font-weight: 500; font-size: 14px; letter-spacing: .12em; }
+.plaque .rule { height: 1px; margin: 9px 0 8px; background: var(--line-2); }
+.plaque .m { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); letter-spacing: .02em; }
+.plaque .fit { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+.seg { position: absolute; right: 40px; bottom: 38px; display: flex; padding: 3px; border-radius: 8px; }
+.seg button { white-space: nowrap; border: 0; background: transparent; padding: 7px 15px; border-radius: 6px; cursor: pointer; font-size: 11.5px; color: var(--ink-2); letter-spacing: .1em; transition: background .25s, color .25s; }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); }
+.tools { position: absolute; right: 40px; top: 36px; display: flex; gap: 14px; align-items: center; }
+.busy { display: flex; gap: 8px; align-items: center; font-family: var(--latin); font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--ink-3); opacity: 0; transition: opacity .4s; }
+.busy::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+.busy.on { opacity: 1; }
+@keyframes pulse { 50% { opacity: .25; } }
+.theme { border: 1px solid var(--line-2); background: transparent; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: var(--ink-2); display: grid; place-items: center; }
+.theme svg { width: 14px; height: 14px; }
+.tools a { color: var(--ink-2); text-decoration: none; font-size: 11px; letter-spacing: .14em; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+.tools a:hover { color: var(--ink); border-color: var(--accent); }
+
+/* 操作の札 */
+.panel { margin: 16px 16px 16px 0; border-radius: 14px; padding: 30px 28px 24px; height: calc(100vh - 32px); position: sticky; top: 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.sec { padding: 22px 0 24px; border-top: 1px solid var(--line); }
+.sec:first-child { border-top: 0; padding-top: 0; }
+.head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.num { font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: .1em; }
+.head h2 { margin: 0; font-family: var(--mincho); font-weight: 500; font-size: 14px; letter-spacing: .14em; }
+.head .eyebrow { margin-left: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips button { border: 1px solid var(--line); background: var(--glass-2); padding: 5px 10px; cursor: pointer; font-size: 11.5px; border-radius: 5px; transition: background .2s, border-color .2s; }
+.chips button:hover { border-color: var(--line-2); }
+.chips button small { color: var(--ink-3); font-family: var(--mono); font-size: 9.5px; margin-left: 6px; }
+.chips button[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); }
+.chips button[aria-pressed="true"] small { color: var(--sel-ink); opacity: .55; }
+.dims { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.dims input { width: 80px; padding: 6px 10px; border: 1px solid var(--line); background: var(--glass-2); border-radius: 5px; font-family: var(--mono); font-size: 12px; }
+.dims .x { color: var(--ink-3); font-size: 11px; }
+.paper-in { margin: 0 0 6px 100px; flex-wrap: wrap; }
+.paper-in input { width: 70px; }
+.paper-in select { width: auto; min-width: 0; padding: 5px 8px; flex: 1 1 0; }
+.paper-in #paperKind { flex-basis: 100%; }
+.dims button { margin-left: auto; border: 1px solid var(--line); background: transparent; padding: 5px 12px; cursor: pointer; font-size: 11px; border-radius: 5px; letter-spacing: .08em; color: var(--ink-2); }
+.styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.styles button { border: 1px solid var(--line); background: var(--glass-2); padding: 0 0 8px; cursor: pointer; border-radius: 8px; overflow: hidden; transition: border-color .25s, background .25s; }
+.styles button:hover { background: var(--glass-3); }
+.styles button img { display: block; width: 100%; aspect-ratio: 1.25; object-fit: cover; object-position: 60% 40%; }
+.styles button span { display: block; font-family: var(--mincho); font-size: 11.5px; letter-spacing: .08em; text-align: left; padding: 0 10px; }
+.styles button small { display: block; font-family: var(--latin); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); padding: 0 10px; }
+.styles button[aria-pressed="true"] { border-color: var(--accent); background: var(--glass-3); }
+.desc { color: var(--ink-2); font-size: 11.5px; margin: 12px 0 0; min-height: 1.7em; }
+.row { display: grid; grid-template-columns: 88px 1fr 60px; gap: 12px; align-items: center; padding: 6px 0; }
+.row label { font-size: 11.5px; color: var(--ink-2); letter-spacing: .08em; }
+.row output { font-family: var(--mono); font-size: 11px; text-align: right; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; cursor: pointer; --p: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(90deg, var(--accent) var(--p), var(--line-2) var(--p)); }
+input[type=range]::-moz-range-track { height: 1px; background: linear-gradient(90deg, var(--accent) var(--p), var(--line-2) var(--p)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -5px; border-radius: 50%; background: var(--ink); border: 0; box-shadow: 0 0 0 4px var(--glass-3); }
+input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); border: 0; box-shadow: 0 0 0 4px var(--glass-3); }
+details { margin-top: 6px; }
+details summary { cursor: pointer; font-size: 11px; color: var(--ink-3); letter-spacing: .1em; list-style: none; }
+details summary::before { content: "+ "; font-family: var(--mono); color: var(--accent); }
+details[open] summary::before { content: "− "; }
+.palette { display: grid; grid-template-columns: 76px 1fr; align-items: start; gap: 8px; margin-bottom: 12px; }
+.plabel { font-size: 11px; letter-spacing: .08em; color: var(--ink-3, #8a8478); padding-top: 6px; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches button, .swatches .add { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--line-2); cursor: pointer; padding: 0; }
+.swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--base), 0 0 0 3px var(--accent); }
+.swatches .add { position: relative; display: grid; place-items: center; border-style: dashed; color: var(--ink-3, #8a8478); font-size: 14px; line-height: 1; }
+.swatches .add:hover { border-color: var(--accent); color: var(--accent); }
+.swatches .add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+.fname { font-size: 11.5px; color: var(--ink-3, #8a8478); margin: 2px 0 14px; letter-spacing: .04em; }
+.fname b { font-weight: 500; color: var(--ink, inherit); margin-left: 6px; }
+.checks { margin-top: 14px; display: grid; gap: 6px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: var(--ink-2); cursor: pointer; }
+.check input { appearance: none; -webkit-appearance: none; width: 26px; height: 14px; border-radius: 999px; background: var(--line-2); position: relative; cursor: pointer; transition: background .25s; flex: none; margin: 0; }
+.check input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); transition: transform .25s; }
+.check input:checked { background: var(--accent); }
+.check input:checked::after { transform: translateX(12px); background: var(--accent-ink); }
+.drop { display: block; border: 1px dashed var(--line-2); border-radius: 8px; padding: 16px 12px; text-align: center; cursor: pointer; font-size: 11.5px; color: var(--ink-2); transition: border-color .25s, background .25s; }
+.drop.over, .drop:hover { border-color: var(--accent); background: var(--glass-2); }
+.drop .eyebrow { display: block; margin-bottom: 4px; }
+select { width: 100%; padding: 7px 10px; border: 1px solid var(--line); background: var(--glass-2); border-radius: 5px; font-size: 11.5px; }
+select option { background: var(--base); color: var(--ink); }
+.stats { font-size: 11px; color: var(--ink-2); display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 14px 0 12px; }
+.stats b { font-weight: 400; font-family: var(--mono); font-size: 10.5px; color: var(--ink); }
+.warn { color: var(--warn); font-size: 11.5px; margin: 0 0 10px; }
+.btns { display: grid; gap: 6px; }
+.cta { border: 0; background: var(--metal); color: var(--accent-ink); padding: 13px 18px; cursor: pointer; font-family: var(--latin); font-weight: 500; font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase; border-radius: 6px; transition: filter .25s; }
+.cta:hover { filter: brightness(1.08); }
+.cta:disabled { opacity: .6; cursor: progress; }
+.ghost { border: 1px solid var(--line); background: transparent; padding: 8px 10px; cursor: pointer; font-size: 11px; border-radius: 5px; letter-spacing: .06em; color: var(--ink-2); transition: border-color .2s, color .2s; }
+.ghost:hover { border-color: var(--line-2); color: var(--ink); }
+.sub { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.howto { font-size: 11px; color: var(--ink-2); padding-left: 1.4em; margin: 16px 0 0; }
+.howto li { margin: 5px 0; }
+.howto li::marker { color: var(--accent); font-family: var(--mono); font-size: 10px; }
+footer { font-size: 10.5px; color: var(--ink-3); margin-top: 18px; letter-spacing: .06em; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .stage { position: relative; height: 74vh; min-height: 460px; }
+  .brand { left: 20px; top: 22px; }
+  .brand h1 { font-size: 21px; }
+  .brand p:not(.ja), .brand .line { display: none; }   /* 狭い画面では額と重ならないよう、英語の副題と線を省く */
+  .tools { right: 18px; top: 20px; }
+  .plaque { left: 12px; right: 12px; bottom: 60px; max-width: none; min-width: 0; padding: 9px 14px; }
+  .plaque .rule, .plaque .fit { display: none; }
+  .plaque .t { font-size: 13px; }
+  .seg { right: 50%; transform: translateX(50%); bottom: 14px; }
+  .panel { margin: 0 10px 14px; height: auto; position: static; overflow: visible; padding: 24px 18px; }
+}
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="brand">
+      <div class="eyebrow">ichiyo — just-fit frame generator</div>
+      <h1><ruby>一葉<rt>いちよう</rt></ruby></h1>
+      <p class="ja">写真にぴったりの額縁を作成</p>
+      <p>A frame carved for one photograph.</p>
+      <div class="line"></div>
+    </div>
+    <div class="tools">
+      <div class="busy" id="busy">carving</div>
+      <a href="../">トップ</a>
+      <a href="../manual.html">使い方</a>
+      <button class="theme" id="theme" aria-label="明るさを切り替え" title="明るさを切り替え"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="plaque glass" aria-live="polite">
+      <div class="t" id="capTitle">クラシックの額</div>
+      <div class="rule"></div>
+      <div class="m" id="capMeta">L判 89 × 127 mm</div>
+      <div class="fit" id="capFit"></div>
+    </div>
+    <div class="seg glass views" role="group" aria-label="見え方">
+      <button data-v="wall" aria-pressed="true">飾る</button>
+      <button data-v="corner">角を見る</button>
+      <button data-v="parts">部品</button>
+    </div>
+  </div>
+
+  <div class="panel glass">
+    <section class="sec">
+      <div class="head"><span class="num">01</span><h2>入れるもの</h2><span class="eyebrow">size</span></div>
+      <div class="chips" id="sizeChips"></div>
+      <div class="dims">
+        <input id="photoW" type="number" min="30" max="420" step="0.5" aria-label="幅 mm"><span class="x">×</span>
+        <input id="photoH" type="number" min="30" max="420" step="0.5" aria-label="高さ mm"><span class="x">mm</span>
+        <button id="rotate" title="縦横を入れ替え">縦 ⇄ 横</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="head"><span class="num">02</span><h2>額のかたち</h2><span class="eyebrow">style</span></div>
+      <div class="styles" id="styleCards"></div>
+      <p class="desc" id="styleDesc"></p>
+    </section>
+
+    <section class="sec">
+      <div class="head"><span class="num">03</span><h2>寸法</h2><span class="eyebrow">proportion</span></div>
+      <div class="row"><label for="frameW">枠の太さ</label><input type="range" id="frameW" min="16" max="60" step="1"><output id="frameW_o"></output></div>
+      <div class="row"><label for="relief">彫りの高さ</label><input type="range" id="relief" min="7" max="20" step="0.5"><output id="relief_o"></output></div>
+      <div class="row"><label for="overlap">縁の押さえ</label><input type="range" id="overlap" min="1" max="8" step="0.5"><output id="overlap_o"></output></div>
+      <div class="row"><label for="paper">紙の厚み</label><input type="range" id="paper" min="0.05" max="3" step="0.05"><output id="paper_o"></output></div>
+      <div class="dims paper-in">
+        <input id="paperVal" type="number" min="0" step="0.01" aria-label="紙の厚み">
+        <select id="paperUnit" aria-label="紙の厚みの単位"></select>
+        <select id="paperKind" aria-label="紙の種類" hidden>
+          <option value="plain">上質紙・画用紙</option>
+          <option value="coated">コート紙・写真用紙</option>
+        </select>
+      </div>
+      <p class="desc" id="paperNote" hidden>重さからの厚みは目安です。上質紙・画用紙は密度 0.8、コート紙・写真用紙は 1.05 g/cm³ として計算しています。銘柄で1〜2割ちがうので、測れるなら mm で入れてください。</p>
+      <details>
+        <summary>はめあいの調整</summary>
+        <div class="row"><label for="clearance">写真のすき間</label><input type="range" id="clearance" min="0" max="1" step="0.05"><output id="clearance_o"></output></div>
+        <div class="row"><label for="cover">カバーの厚み</label><input type="range" id="cover" min="0" max="2" step="0.1"><output id="cover_o"></output></div>
+        <div class="row"><label for="fit">舌と溝</label><input type="range" id="fit" min="-0.05" max="0.2" step="0.01"><output id="fit_o"></output></div>
+        <p class="desc" style="font-family: var(--sans); font-size: 11.5px">紙の厚みはサイズを選ぶと目安の値が入ります(写真 0.3 mm、チェキ 1 mm、色紙 2 mm など)。手元のものに合わせて変えてください。裏ぶたの皿の深さは「紙の厚み+カバーの厚み」です。カバーを入れないなら 0、クリアファイルなら 0.3 mm、アクリル板 1 mm なら 1.1 mm ほど(少しゆとりを足した値)。裏ぶたがきつければ「舌と溝」を増やし、ゆるければ減らします。</p>
+      </details>
+    </section>
+
+    <section class="sec">
+      <div class="head"><span class="num">04</span><h2>材料色</h2><span class="eyebrow">filament</span></div>
+      <div class="palette"><span class="plabel">定番</span><div class="swatches" id="swatches"></div></div>
+      <div class="palette"><span class="plabel">オリジナル</span><div class="swatches" id="ownColors"></div></div>
+      <p class="fname">選択中 <b id="finishName"></b></p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="stand"> スタンド(縦にも横にも立つ)</label>
+        <label class="check"><input type="checkbox" id="hanger"> 壁掛けの鍵穴(雫形・縦横)</label>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="head"><span class="num">05</span><h2>写真を入れてみる</h2><span class="eyebrow">preview</span></div>
+      <label class="drop" id="drop"><span class="eyebrow">Drop an image</span>画像をここへ、またはクリックして選ぶ<br><small style="color: var(--ink-3)">画像はこの画面の中だけで使い、どこにも送りません</small><input type="file" id="file" accept="image/*" hidden></label>
+    </section>
+
+    <section class="sec">
+      <div class="head"><span class="num">06</span><h2>刷る</h2><span class="eyebrow">print</span></div>
+      <div class="row" style="grid-template-columns: 92px 1fr"><label for="bed">ベッドの広さ</label>
+        <select id="bed">
+          <option value="180x180">180 × 180 mm(A1 mini・Prusa MINI 相当)</option>
+          <option value="220x220">220 × 220 mm(Ender-3 系相当)</option>
+          <option value="250x210">250 × 210 mm(Prusa MK4 相当)</option>
+          <option value="256x256">256 × 256 mm(Bambu A1・P1S・X1 相当)</option>
+          <option value="300x300">300 × 300 mm(K1 Max 相当)</option>
+          <option value="custom">そのほか(mm で入れる)</option>
+        </select>
+      </div>
+      <div class="dims" id="bedCustom" hidden>
+        <input id="bedW" type="number" min="100" max="600" step="1" aria-label="ベッドの幅 mm"><span class="x">×</span>
+        <input id="bedH" type="number" min="100" max="600" step="1" aria-label="ベッドの奥行き mm"><span class="x">mm</span>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="warns"></div>
+      <div class="btns">
+        <button class="cta" id="dl3mf">Export 3MF</button>
+        <div class="sub">
+          <button class="ghost" data-stl="front">前枠 STL</button>
+          <button class="ghost" data-stl="back">裏ぶた STL</button>
+          <button class="ghost" data-stl="stand">スタンド STL</button>
+        </div>
+        <button class="ghost" id="mini">ミニ額で試し刷り(はめあいの確認)</button>
+      </div>
+      <ol class="howto">
+        <li>前枠は彫りを上に、裏ぶたは平らな面を下に。どちらもサポートなしで刷れます(PLA・0.2 mm・壁3周)。金や銀のシルクPLAがよく映えます。</li>
+        <li>写真(とカバー)を裏ぶたの皿に置き、前枠をかぶせて、裏ぶたの舌を前枠の溝へ押し込みます。</li>
+        <li>スタンドは裏ぶたの差し込み口へ。縦に飾るなら下辺、横なら右辺です。</li>
+        <li>ベッドに載らない大きさは自動で分けます。前枠は辺の中央を境に左右対称に切るので、つなぎ目の位置がそろいます。切り口を接着剤で貼り、裏ぶたは T 字のツメをはめて貼ります。</li>
+      </ol>
+      <p class="desc"><a href="../manual.html" style="color: var(--accent)">くわしい使い方を見る →</a></p>
+    </section>
+    <footer>装飾は伸ばさず、辺の長さに合わせて数を決めています。</footer>
+  </div>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="../vendor/RoomEnvironment.js"></script>
+<script src="../frame-core.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

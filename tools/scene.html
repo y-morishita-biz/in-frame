@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>frame scene</title>
+<style>html,body{margin:0;overflow:hidden;background:#1a1718}canvas{display:block}</style>
+<body>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/RoomEnvironment.js"></script>
+<script src="../frame-core.js"></script>
+<script>
+// 紹介ページ用の飾った姿。前枠・裏ぶた・写真・スタンドを組み立てて、机や壁に置いて撮る。
+// ?scene=stand-front|stand-back|wall|keyhole&style=classic&w=89&h=127&fw=26&relief=11&c=C9A24B&m=0.85
+const q = new URLSearchParams(location.search);
+const num = (k, d) => q.has(k) ? +q.get(k) : d;
+const sceneName = q.get('scene') || 'stand-front';
+const params = { style: q.get('style') || 'classic', photoW: num('w', 89), photoH: num('h', 127), split: false, stand: true, hanger: true };
+if (q.has('fw')) params.frameW = num('fw');
+if (q.has('relief')) params.relief = num('relief');
+const result = FrameCore.build(params);
+const L = result.L;
+const flat = FrameCore.STYLES[params.style].flat;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+scene.background = new THREE.Color('#1a1718');
+
+const metal = num('m', 0.85);
+const hex = '#' + (q.get('c') || 'C9A24B');
+const frameMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), metalness: metal, roughness: metal > 0.3 ? 0.4 : 0.75 });
+const backMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).offsetHSL(0, 0, -0.06).convertSRGBToLinear(), metalness: metal * 0.6, roughness: 0.6 });
+
+function geom(mesh, sharp) {
+  let g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3));
+  g.setIndex(new THREE.BufferAttribute(mesh.indices, 1));
+  if (sharp) g = g.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+}
+function addMesh(parent, g, mat) { const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+
+// 写真の見本(アプリと同じ夕方の海)
+function sampleTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 300);
+  sky.addColorStop(0, '#2F4C6E'); sky.addColorStop(0.6, '#D98F5C'); sky.addColorStop(1, '#F2C27D');
+  g.fillStyle = sky; g.fillRect(0, 0, 512, 300);
+  g.fillStyle = '#F7DDA0'; g.beginPath(); g.arc(300, 270, 36, 0, Math.PI * 2); g.fill();
+  const sea = g.createLinearGradient(0, 300, 0, 512);
+  sea.addColorStop(0, '#3E5B73'); sea.addColorStop(1, '#1D2C3B');
+  g.fillStyle = sea; g.fillRect(0, 300, 512, 212);
+  g.globalAlpha = 0.5; g.fillStyle = '#F2C27D';
+  for (let i = 0; i < 26; i++) g.fillRect(250 + Math.sin(i * 1.7) * 30, 306 + i * 7, 100 - i * 2.5, 2);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+
+// ---- 額を組み立てる(額の座標: 正面が +z、裏ぶたの裏面が z = zRear) ----
+const frame = new THREE.Group();
+for (const p of result.parts.filter((x) => x.kind === 'front')) addMesh(frame, geom(p.mesh, flat), frameMat);
+const zRear = -L.trayT - 0.01;
+for (const p of result.parts.filter((x) => x.kind === 'back')) addMesh(frame, geom(p.mesh, true), backMat).position.z = zRear;
+const photo = new THREE.Mesh(new THREE.PlaneGeometry(params.photoW, params.photoH), new THREE.MeshStandardMaterial({ map: sampleTexture(), roughness: 0.9 }));
+photo.position.z = -0.35; photo.receiveShadow = true; frame.add(photo);
+const fb = new THREE.Box3().setFromObject(frame);
+const backBottom = FrameCore.bbox(result.parts.find((x) => x.kind === 'back').mesh).lo[1];
+
+const world = new THREE.Group(); scene.add(world);
+const standPart = result.parts.find((x) => x.kind === 'stand');
+const th = FrameCore.STAND.tilt * Math.PI / 180;
+let target, pos, fov = 30;
+
+const floorMat = new THREE.MeshStandardMaterial({ color: '#8a7765', roughness: 0.85, metalness: 0, envMapIntensity: 0.35 });
+const wallMat = new THREE.MeshStandardMaterial({ color: '#cfc6ba', roughness: 0.95, metalness: 0, envMapIntensity: 0.35 });
+
+if (sceneName.startsWith('stand')) {
+  // 机に立てる: スタンドの接地点を原点に。額は上を後ろへ 15° 倒す
+  const pivot = new THREE.Group();
+  pivot.add(frame);
+  frame.position.set(0, -backBottom, -zRear);   // 裏ぶたの下端・裏面を原点へ
+  pivot.rotation.x = -th;
+  world.add(pivot);
+  // スタンド: 板の面(局所 x,y)を額の中心の縦の面に。局所 x は後ろ、y は上、押し出しは横
+  const stand = addMesh(world, geom(standPart.mesh, true), backMat);
+  stand.rotation.y = Math.PI / 2;
+  stand.position.x = -FrameCore.STAND.thick / 2;
+  world.updateMatrixWorld(true);
+  const wb = new THREE.Box3().setFromObject(world);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = Math.min(0, wb.min.y); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), wallMat);
+  wall.position.z = -400; wall.receiveShadow = true;
+  if (sceneName === 'stand-front') scene.add(wall); else scene.background = new THREE.Color('#cfc6ba');
+  const c = wb.getCenter(new THREE.Vector3());
+  target = new THREE.Vector3(c.x, c.y * 0.92, c.z);
+  const d = Math.max(L.outerW, L.outerH) * 2.6;
+  if (sceneName === 'stand-front') pos = target.clone().add(new THREE.Vector3(0.75, 0.3, 1).normalize().multiplyScalar(d));
+  else pos = target.clone().add(new THREE.Vector3(0.95, 0.32, -1).normalize().multiplyScalar(d));
+} else if (sceneName === 'wall') {
+  // 壁に掛ける: 壁の面は裏ぶたの裏面
+  frame.position.z = -zRear;
+  world.add(frame);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), wallMat);
+  wall.receiveShadow = true; scene.add(wall);
+  target = new THREE.Vector3(0, 0, 0);
+  pos = new THREE.Vector3(-0.42, -0.12, 1).normalize().multiplyScalar(Math.max(L.outerW, L.outerH) * 2.9);
+  fov = 28;
+} else {
+  // 裏ぶたの鍵穴とスタンドの差し込み口を、裏から
+  frame.rotation.y = Math.PI;   // 裏を手前へ
+  world.add(frame);
+  // 上辺の鍵穴に寄る(首の中央は y = b + 縁の中ほど − 1.5。frame-core の keyhole と同じ)
+  const ky = L.b + (L.rimIn + L.rimOut) / 2 - 1.5;
+  target = new THREE.Vector3(0, ky - 4, -zRear);
+  pos = target.clone().add(new THREE.Vector3(0.25, -0.3, 1).normalize().multiplyScalar(Math.max(L.outerW, L.outerH) * 0.62));
+  scene.background = new THREE.Color('#cfc6ba');
+}
+
+const amb = new THREE.HemisphereLight(0xfff6ea, 0x3a2e26, 0.2); scene.add(amb);
+const key = new THREE.DirectionalLight(0xfff1dc, 1.7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+const S = Math.max(L.outerW, L.outerH) * 1.8;
+Object.assign(key.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: S * 8 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
+if (sceneName === 'wall') key.position.set(-S * 0.9, S * 1.6, S * 1.4);
+else if (sceneName === 'stand-back') key.position.set(S * 1.2, S * 2.2, -S * 1.0);
+else if (sceneName === 'keyhole') { key.position.set(-S * 0.3, S * 2.4, S * 0.5); key.intensity = 1.2; renderer.toneMappingExposure = 0.75; }   // 上から斜めに当てて、穴の段を見せる
+else key.position.set(-S * 1.2, S * 2.2, S * 1.6);
+key.target.position.copy(target || new THREE.Vector3()); scene.add(key); scene.add(key.target);
+
+const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 1, 20000);
+camera.position.copy(pos); camera.lookAt(target);
+renderer.render(scene, camera);
+window.__ready = true;
+</script>

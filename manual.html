@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使い方 | 一葉(いちよう) 写真にぴったりの額縁を作成</title>
+<meta name="description" content="一葉の使い方。画面の見方、各項目の意味、紙の厚みとはめあいの調整、3Dプリンタでの刷り方と組み立て。">
+<link rel="canonical" href="https://y-morishita-biz.github.io/in-frame/manual.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="使い方 | 一葉 ICHIYO">
+<meta property="og:description" content="画面の見方、各項目の意味、紙の厚みとはめあいの調整、刷り方と組み立て。">
+<meta property="og:image" content="https://y-morishita-biz.github.io/in-frame/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@penomo">
+<meta name="theme-color" content="#0E0D0E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23D9B46A'/%3E%3Cstop offset='1' stop-color='%23D98C7E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Crect x='9' y='8' width='14' height='16' rx='1' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap">
+<script>try { if (localStorage.getItem('inframe-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.doc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; padding-block: 48px 0; }
+.toc { position: sticky; top: 88px; font-size: 13px; }
+.toc ol { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 2px; }
+.toc a { display: block; text-decoration: none; color: var(--ink-2); padding: 4px 0 4px 12px; border-left: 1px solid var(--line); transition: color .2s, border-color .2s; }
+.toc a:hover { color: var(--ink); border-color: var(--accent); }
+.toc .sub a { padding-left: 24px; font-size: 12px; }
+.head h1 { font-family: var(--mincho); font-weight: 500; font-size: clamp(30px, 4vw, 42px); letter-spacing: .14em; margin: 10px 0 12px; }
+.head p { color: var(--ink-2); margin: 0 0 8px; }
+article h2 { font-family: var(--mincho); font-weight: 500; font-size: 24px; letter-spacing: .12em; margin: 72px 0 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+article h3 { font-family: var(--mincho); font-weight: 500; font-size: 18px; letter-spacing: .1em; margin: 40px 0 12px; }
+article p, article li { color: var(--ink-2); }
+article strong { color: var(--ink); font-weight: 500; }
+article ol, article ul { padding-left: 1.4em; }
+article li { margin-bottom: 4px; }
+article code { font-family: var(--mono); font-size: 12.5px; background: var(--glass-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; color: var(--ink); }
+.shot { margin: 22px 0 26px; }
+.shot img { border-radius: 10px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.shot figcaption { font-size: 12.5px; color: var(--ink-3); margin-top: 10px; }
+.pair { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 34px; align-items: start; margin: 22px 0; }
+.pair .shot { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 16px 0 22px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--ink-3); font-size: 12px; letter-spacing: .12em; white-space: nowrap; }
+td { color: var(--ink-2); }
+td:first-child { color: var(--ink); white-space: nowrap; }
+td.n { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #C9A24B; color: #1a1410; font: 600 12px/1 var(--latin); }
+.tip { border-left: 2px solid var(--accent); background: var(--glass-2); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 20px 0; font-size: 14px; color: var(--ink-2); }
+.tip b { color: var(--ink); font-weight: 500; }
+.faq dt { color: var(--ink); font-family: var(--mincho); font-size: 16px; letter-spacing: .06em; margin-top: 24px; }
+.faq dd { margin: 6px 0 0; color: var(--ink-2); }
+.end { margin-top: 64px; display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .doc { grid-template-columns: 1fr; gap: 20px; }
+  .toc { position: static; }
+  .toc ol { grid-template-columns: 1fr 1fr; }
+  .toc .sub { display: none; }
+  .pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { td:first-child { white-space: normal; } table { font-size: 13px; } th, td { padding: 8px 6px; } }
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"><i></i><i></i></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><b>一葉</b><span>ICHIYO</span></a>
+    <nav aria-label="サイト">
+      <a href="./#points">特長</a>
+      <a href="./#styles">額のかたち</a>
+      <a href="./#print">刷る</a>
+      <a href="manual.html" aria-current="page">使い方</a>
+    </nav>
+    <div class="right">
+      <button class="theme" id="theme" aria-label="明るさを切り替え" title="明るさを切り替え"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+      <a class="cta small" href="app/">額を作る →</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap doc">
+  <nav class="toc" aria-label="目次">
+    <div class="eyebrow">Contents</div>
+    <ol>
+      <li><a href="#intro">はじめに</a></li>
+      <li><a href="#flow">基本の流れ</a></li>
+      <li><a href="#screen">画面の見方</a></li>
+      <li><a href="#size">01 入れるもの</a></li>
+      <li><a href="#style">02 額のかたち</a></li>
+      <li><a href="#dims">03 寸法</a></li>
+      <li class="sub"><a href="#paper">紙の厚みと単位</a></li>
+      <li class="sub"><a href="#fit">はめあいの調整</a></li>
+      <li><a href="#color">04 材料色</a></li>
+      <li><a href="#photo">05 写真を入れてみる</a></li>
+      <li><a href="#export">06 刷る</a></li>
+      <li><a href="#views">見え方の切り替え</a></li>
+      <li><a href="#print">刷り方と組み立て</a></li>
+      <li><a href="#share">設定を残す・送る</a></li>
+      <li><a href="#faq">困ったとき</a></li>
+    </ol>
+  </nav>
+
+  <article>
+    <div class="head">
+      <div class="eyebrow">Manual</div>
+      <h1>使い方</h1>
+      <p>一葉で額を作り、3Dプリンタで刷って、写真を入れて飾るまでの手順です。</p>
+    </div>
+
+    <h2 id="intro">はじめに</h2>
+    <p>一葉は、写真やポストカードの実寸に合わせて装飾額縁を作るジェネレータです。文様は伸ばさず、辺の長さに合わせて並べる数を決めます。できた額は、前枠・裏ぶた・スタンドの3つの部品として、3Dプリンタ用の 3MF / STL で書き出せます。</p>
+    <p>使うのに要るものは次のとおりです。</p>
+    <ul>
+      <li>3D 表示(WebGL)が動くブラウザ。パソコンでの操作を前提にしていますが、スマホやタブレットでも開けます</li>
+      <li>3Dプリンタと、3MF を開けるスライサー(Bambu Studio や PrusaSlicer など)</li>
+      <li>額に入れる写真やカード。カバーを入れるなら、切ったクリアファイルや薄いアクリル板</li>
+    </ul>
+    <div class="tip">プレビューに入れた画像は、ブラウザの中だけで使います。どこにも送りません。インストールや登録も要りません。</div>
+
+    <h2 id="flow">基本の流れ</h2>
+    <ol>
+      <li><strong>入れるもの</strong>でサイズを選びます。</li>
+      <li><strong>額のかたち</strong>を選び、<strong>寸法</strong>で枠の太さ・彫りの高さ・紙の厚みを整えます。</li>
+      <li><strong>材料色</strong>で、刷るフィラメントの色を選びます。見た目を確かめるための色で、書き出すデータには入りません。</li>
+      <li><strong>写真を入れてみる</strong>に自分の写真をドロップして、額に入った姿を確かめます。</li>
+      <li><strong>刷る</strong>でプリンタのベッドの広さを選び、「Export 3MF」を押します。</li>
+      <li>スライサーで開いて刷り、写真を入れて組み立てます。</li>
+    </ol>
+    <p>はじめて刷るときは、本番の前に「ミニ額で試し刷り」で、はめあいを確かめてください(<a href="#fit">はめあいの調整</a>)。</p>
+
+    <h2 id="screen">画面の見方</h2>
+    <figure class="shot"><img src="assets/shots/overview.webp" alt="ジェネレーターの画面全体。左に額のプレビュー、右に操作パネル。各部に1から5の番号" width="2880" height="1800" loading="lazy"><figcaption>ジェネレーターの画面。パソコンでは左が額のプレビュー、右が操作パネルです。</figcaption></figure>
+    <table>
+      <thead><tr><th>番号</th><th>名前</th><th>できること</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge">1</span></td><td>プレビュー</td><td>額を 3D で見せます。ドラッグで回し、ホイール(2本指)で寄ったり離れたりできます。</td></tr>
+        <tr><td><span class="badge">2</span></td><td>銘板</td><td>額のかたちの名前、写真のサイズと額の外寸、分けて刷るときの数を出します。下の段は、文様を各辺に何個並べたかです(例: 「玉 横28・縦41」は、玉の文様を上下の辺に28個、左右の辺に41個)。</td></tr>
+        <tr><td><span class="badge">3</span></td><td>見え方</td><td>「飾る」「角を見る」「部品」を切り替えます(<a href="#views">見え方の切り替え</a>)。</td></tr>
+        <tr><td><span class="badge">4</span></td><td>トップ・使い方・明るさ</td><td>紹介ページとこのページへのリンクです。丸いボタンで、暗い展示室と明るいギャラリーを切り替えます。</td></tr>
+        <tr><td><span class="badge">5</span></td><td>操作パネル</td><td>01〜06 の欄で額を決めます。上から順に決めていけば、書き出しまで進めます。</td></tr>
+      </tbody>
+    </table>
+    <p>スマホなど幅の狭い画面では、プレビューが上に、操作パネルがその下に並びます。</p>
+
+    <h2 id="size">01 入れるもの</h2>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/panel-01.webp" alt="サイズのボタンと、幅・高さの入力欄" width="676" height="669" loading="lazy"></figure>
+      <div>
+        <p>額に入れる写真やカードの大きさを選びます。ボタンにはサイズと、幅×高さ(mm)が書いてあります。</p>
+        <ul>
+          <li>一覧にない大きさは、下の欄に幅と高さを mm で入れます(30〜420 mm)。</li>
+          <li>「縦 ⇄ 横」で、縦長と横長を入れ替えます。</li>
+          <li>サイズを選び直しても、縦長・横長は今の向きのままです。チェキ(WIDE)だけは、ほかのサイズから選ぶと横長になります。</li>
+          <li>サイズを選ぶと、<a href="#paper">紙の厚み</a>に目安の値が入ります。</li>
+        </ul>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>サイズ</th><th>幅×高さ(mm)</th><th>紙の厚みの目安</th></tr></thead>
+      <tbody>
+        <tr><td>L判・2L判・KG・スクエア 89</td><td class="n">89×127 / 127×178 / 102×152 / 89×89</td><td class="n">0.3 mm</td></tr>
+        <tr><td>ハガキ・ポストカード</td><td class="n">100×148</td><td class="n">0.25 mm</td></tr>
+        <tr><td>A6・A5・B5・A4</td><td class="n">105×148 / 148×210 / 182×257 / 210×297</td><td class="n">0.25 mm</td></tr>
+        <tr><td>チェキ(mini・SQUARE・WIDE)</td><td class="n">54×86 / 72×86 / 108×86</td><td class="n">1.0 mm</td></tr>
+        <tr><td>色紙(大)</td><td class="n">242×272</td><td class="n">2.0 mm</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="style">02 額のかたち</h2>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/panel-02.webp" alt="9種類の額のかたちの見本" width="676" height="1043" loading="lazy"></figure>
+      <div>
+        <p>9つの額のかたちから選びます。見本の下に、そのかたちの説明が出ます。</p>
+        <p>かたちを選ぶと、そのかたちに合う枠の太さ・彫りの高さ・材料色に入れ替わります。寸法や色は、そのあとで自由に変えられます。</p>
+        <p>ロココとぷっくりは、枠の輪郭そのものが波打ちます。ポラロイドは平らな板で下の余白が広く、ペンでタイトルや日付を書き込めます(白のマット PLA で、上面をアイロニングすると書きやすくなります)。</p>
+        <p>それぞれのかたちは<a href="./#styles">紹介ページ</a>でも見られます。</p>
+      </div>
+    </div>
+
+    <h2 id="dims">03 寸法</h2>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/panel-03.webp" alt="寸法の欄。枠の太さ、彫りの高さ、縁の押さえ、紙の厚み、はめあいの調整" width="676" height="1163" loading="lazy"></figure>
+      <div>
+        <table>
+          <thead><tr><th>項目</th><th>範囲</th><th>意味</th></tr></thead>
+          <tbody>
+            <tr><td>枠の太さ</td><td class="n">16〜60 mm</td><td>前から見た枠の幅です。</td></tr>
+            <tr><td>彫りの高さ</td><td class="n">7〜20 mm</td><td>前枠のいちばん高いところの高さです。</td></tr>
+            <tr><td>縁の押さえ</td><td class="n">1〜8 mm</td><td>写真の縁を枠が押さえる幅です。この幅だけ写真が隠れます。見える窓は、写真の幅と高さから押さえの2倍を引いた大きさです。</td></tr>
+            <tr><td>紙の厚み</td><td class="n">0.05〜3 mm</td><td>入れるものの厚みです。下の入力欄で単位を選んで入れることもできます。</td></tr>
+          </tbody>
+        </table>
+        <p>枠の太さや彫りの高さを変えても、写真の窓の大きさは変わりません。</p>
+      </div>
+    </div>
+
+    <h3 id="paper">紙の厚みと単位</h3>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/paper-units.webp" alt="紙の厚みを四六判の連量 135 kg で入れ、紙の種類に上質紙を選んだところ。0.20 mm と出ている" width="676" height="879" loading="lazy"><figcaption>四六判 135 kg の上質紙は、0.20 mm と見積もられます。</figcaption></figure>
+      <div>
+        <p>紙の厚みは、スライダのほかに、下の入力欄で単位を選んで入れられます。どの単位で入れても、中では mm に直して計算します。</p>
+        <table>
+          <thead><tr><th>単位</th><th>使う場面</th></tr></thead>
+          <tbody>
+            <tr><td>mm・μm</td><td>ノギスやマイクロメータで測った値、紙の仕様に書かれた厚み</td></tr>
+            <tr><td>mil・pt</td><td>1/1000 インチ。海外の写真用紙やカード紙</td></tr>
+            <tr><td>g/m²(坪量)</td><td>紙1 m² あたりの重さ</td></tr>
+            <tr><td>kg(四六判・菊判の連量)</td><td>その判の紙 1000 枚の重さ。国内の紙の「90 kg」「135 kg」など</td></tr>
+          </tbody>
+        </table>
+        <p>重さの単位(g/m² と kg)を選ぶと、紙の種類のメニューが出ます。上質紙・画用紙は密度 0.8、コート紙・写真用紙は 1.05 g/cm³ として厚みを見積もります。銘柄によって1〜2割ちがうので、測れるなら mm で入れてください。</p>
+      </div>
+    </div>
+
+    <h3 id="fit">はめあいの調整</h3>
+    <p>「はめあいの調整」を開くと、次の3つを変えられます。</p>
+    <table>
+      <thead><tr><th>項目</th><th>範囲</th><th>最初の値</th><th>意味</th></tr></thead>
+      <tbody>
+        <tr><td>写真のすき間</td><td class="n">0〜1 mm</td><td class="n">0.30 mm</td><td>写真と裏ぶたの皿のすき間(片側)です。</td></tr>
+        <tr><td>カバーの厚み</td><td class="n">0〜2 mm</td><td class="n">0.3 mm</td><td>写真の前に入れるカバーの厚みです。カバーを入れないなら 0、クリアファイルなら 0.3 mm、アクリル板 1 mm なら 1.1 mm ほど(少しゆとりを足した値)。</td></tr>
+        <tr><td>舌と溝</td><td class="n">−0.05〜0.2 mm</td><td class="n">0.05 mm</td><td>裏ぶたの舌と前枠の溝のすき間(片側)です。裏ぶたがきつければ増やし、ゆるければ減らします。</td></tr>
+      </tbody>
+    </table>
+    <p>裏ぶたの皿の深さは「紙の厚み+カバーの厚み」で決まり、<a href="#export">刷る</a>の欄に出ます。</p>
+    <div class="tip"><b>ミニ額で試し刷り</b><br>「刷る」の欄の「ミニ額で試し刷り」は、窓が 24 mm の小さな額を書き出します。本番と同じ断面・溝・舌なので、短い時間ではめあいと彫りの出方を確かめられます。きつい・ゆるいときは「舌と溝」を変えて刷り直してください。</div>
+
+    <h2 id="color">04 材料色</h2>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/panel-04.webp" alt="材料色の見本と、スタンドと壁掛けの鍵穴のスイッチ" width="676" height="624" loading="lazy"></figure>
+      <div>
+        <p>プレビューの色を、刷るフィラメントに近い色にします。「定番」には、金・ブロンズ・木・白などの色があります。「オリジナル」の「+」で好きな色を選ぶと、最近使った色として残ります。</p>
+        <p>色は見た目を確かめるためのもので、書き出すデータには入りません。</p>
+        <p>下の2つのスイッチで、部品を足すかどうかを決めます。</p>
+        <ul>
+          <li><strong>スタンド</strong>: 額を机に立てる脚です。裏ぶたに縦用・横用の差し込み口ができます。</li>
+          <li><strong>壁掛けの鍵穴</strong>: 裏ぶたに雫形の鍵穴が縦・横の2つできます。溝が先細りなので、釘やネジが真ん中で止まり、ぐらつきません。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="photo">05 写真を入れてみる</h2>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/panel-05.webp" alt="画像をドロップする欄" width="676" height="382" loading="lazy"></figure>
+      <div>
+        <p>欄に画像をドロップするか、クリックして選ぶと、プレビューの額に入ります。</p>
+        <ul>
+          <li>画像は窓いっぱいに広げ、はみ出す部分は切って見せます。</li>
+          <li>画像の縦長・横長が額とちがうときは、額の向きを画像に合わせて入れ替えます。</li>
+          <li>画像はブラウザの中だけで使い、どこにも送りません。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="export">06 刷る</h2>
+    <div class="pair">
+      <figure class="shot"><img src="assets/shots/panel-06.webp" alt="ベッドの広さの選択、部品の寸法と重さ、書き出しのボタン" width="676" height="1439" loading="lazy"></figure>
+      <div>
+        <p><strong>ベッドの広さ</strong>で、使うプリンタに近いものを選びます。一覧にないときは「そのほか」で mm を入れます。</p>
+        <table>
+          <tbody>
+            <tr><td class="n">180 × 180 mm</td><td>A1 mini・Prusa MINI 相当</td></tr>
+            <tr><td class="n">220 × 220 mm</td><td>Ender-3 系相当</td></tr>
+            <tr><td class="n">250 × 210 mm</td><td>Prusa MK4 相当</td></tr>
+            <tr><td class="n">256 × 256 mm</td><td>Bambu A1・P1S・X1 相当</td></tr>
+            <tr><td class="n">300 × 300 mm</td><td>K1 Max 相当</td></tr>
+          </tbody>
+        </table>
+        <p>ベッドに載らない大きさは、自動で分けます。前枠は辺の中央を境に左右対称に切り、裏ぶたは T 字のツメでかみ合うように切ります。</p>
+        <p>その下に、窓の大きさ、皿の深さ、前枠と裏ぶたの寸法(分けたときはいちばん大きい部品)、重さの目安が出ます。載らないときや、溝の上の肉が薄いときは、ここに注意が出ます。</p>
+        <ul>
+          <li><strong>Export 3MF</strong>: 前枠・裏ぶた・スタンドを1つのファイルにまとめて書き出します。</li>
+          <li><strong>前枠 STL・裏ぶた STL・スタンド STL</strong>: 部品ごとに STL で書き出します。</li>
+          <li><strong>ミニ額で試し刷り</strong>: はめあいを確かめる小さな額を書き出します(<a href="#fit">はめあいの調整</a>)。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="views">見え方の切り替え</h2>
+    <p>プレビューの右下で、見え方を切り替えます。</p>
+    <ul>
+      <li><strong>飾る</strong>: 壁に掛けた額を正面から見ます。</li>
+      <li><strong>角を見る</strong>: 額の角に寄って、留め(45°の継ぎ目)と角飾りを見ます。</li>
+      <li><strong>部品</strong>: 刷る部品を平らに並べて見ます。分けて刷るときは、分けた部品がすべて並びます。</li>
+    </ul>
+    <figure class="shot"><img src="assets/shots/view-corner.webp" alt="クラシックの額の角を近くから見たところ" width="2080" height="1800" loading="lazy"><figcaption>角を見る。留めの位置で文様がそろい、角飾りが納まっているかを確かめられます。</figcaption></figure>
+    <figure class="shot"><img src="assets/shots/view-parts.webp" alt="A5 の額をベッド 180 mm 用に分けた部品。前枠4つ、裏ぶた4つ、スタンド" width="2080" height="1800" loading="lazy"><figcaption>部品。A5 の額をベッド 180 mm 用に分けたところです。前枠は辺の中央で4つに、裏ぶたは T 字のツメで4つに分かれています。</figcaption></figure>
+
+    <h2 id="print">刷り方と組み立て</h2>
+    <h3>刷る</h3>
+    <p>PLA・0.2 mm レイヤー・壁3周・インフィル15% を目安にしています。どの部品もサポートは要りません。</p>
+    <table>
+      <thead><tr><th>部品</th><th>向き</th><th>メモ</th></tr></thead>
+      <tbody>
+        <tr><td>前枠</td><td>装飾を上に</td><td>金・銀のシルク PLA がよく映えます</td></tr>
+        <tr><td>裏ぶた</td><td>平らな面を下に</td><td>写真の皿、前枠の溝に入る舌、壁掛けの鍵穴、スタンドの差し込み口があります</td></tr>
+        <tr><td>スタンド</td><td>平らに</td><td></td></tr>
+      </tbody>
+    </table>
+    <h3>組み立てる</h3>
+    <ol>
+      <li>分けて刷った部品は、先につなぎます。前枠は切り口を接着剤で貼り、裏ぶたは T 字のツメをはめて貼ります。</li>
+      <li>写真(とカバー)を裏ぶたの皿に置きます。</li>
+      <li>前枠をかぶせ、裏ぶたの舌を前枠の溝へ押し込みます。</li>
+      <li>立てるときは、スタンドを裏ぶたの差し込み口へ差します。縦に飾るなら下辺、横に飾るなら右辺です。壁に掛けるときは、鍵穴を釘やネジに掛けます。</li>
+    </ol>
+
+    <h2 id="share">設定を残す・送る</h2>
+    <p>ジェネレーターの URL には、サイズ・額のかたち・寸法・紙の厚みと単位・色・ベッドの広さが入っています。ブックマークしておけば同じ額をあとで開けますし、URL を送れば相手も同じ額を開けます。</p>
+    <p>明るさの切り替えと「オリジナル」の色は、使っているブラウザに残ります。</p>
+
+    <h2 id="faq">困ったとき</h2>
+    <dl class="faq">
+      <dt>ベッドに載らないと出る</dt>
+      <dd>「ベッドの広さ」が使うプリンタと合っているかを確かめてください。自動で分けても載らないときは、枠の太さを細くすると外寸が小さくなります。</dd>
+      <dt>裏ぶたがきつい、またはゆるい</dt>
+      <dd>「はめあいの調整」の「舌と溝」を、きつければ増やし、ゆるければ減らします。少しずつ変えて、ミニ額で試すと早く決まります。</dd>
+      <dt>写真が浮く、または中で動く</dt>
+      <dd>皿の深さが合っていません。紙の厚みを実物に合わせ、カバーを入れるならその厚みも入れてください。写真が皿の中で動くときは「写真のすき間」を減らします。</dd>
+      <dt>サイズを変えたら文様の数が変わった</dt>
+      <dd>文様は伸ばさず、辺の長さに合わせて並べる数を決めるので、サイズや枠の太さで数が変わります。そのため、どのサイズでも角で文様がそろいます。</dd>
+      <dt>「溝の上の肉が薄い」と出る</dt>
+      <dd>前枠の溝の上に残る厚みが少なく、割れやすい状態です。彫りの高さを上げるか、枠を太くしてください。</dd>
+      <dt>入れた写真はどこかに送られる?</dt>
+      <dd>送られません。画像はブラウザの中で額に貼って見せるだけです。</dd>
+    </dl>
+
+    <div class="end"><a class="cta" href="app/">額を作る →</a><a class="ghost" href="./">トップへ</a></div>
+  </article>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="who"><b>一葉</b> <span class="eyebrow" style="margin-left: 8px">ICHIYO</span><br>写真にぴったりの額縁を作成</div>
+    <ul><li><a href="app/">ジェネレーター</a></li><li><a href="manual.html">使い方</a></li><li><a href="./#styles">額のかたち</a></li></ul>
+    <ul><li><a href="https://github.com/y-morishita-biz/in-frame" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://x.com/penomo" target="_blank" rel="noopener">X @penomo</a></li></ul>
+    <small>制作: penomo / dotting dots ・ 3D 表示: three.js (MIT License)</small>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
